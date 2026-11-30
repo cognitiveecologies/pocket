@@ -1,0 +1,708 @@
+:root {
+  --bg: #0b0d17;
+  --bg-elevated: #12152420;
+  --panel: #151830;
+  --panel-hover: #1c2040;
+  --border: #2a2f52;
+  --text: #e8e9f5;
+  --text-dim: #9498b8;
+  --text-faint: #676c94;
+  --accent: #f4d06f;
+  --accent-dim: #c9a94f;
+  --danger: #e0708a;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font);
+  /* The night-sky painting behind everything — same palette as pocket.png,
+     composed with a calm empty center so it never fights with content on top.
+     16:9 by default; a wider composition takes over once the viewport is
+     properly ultrawide (2:1+), rather than stretching the 16:9 art thin. */
+  background-color: var(--bg);
+  background-image: url('/backgrounds/sky-16x9.jpg');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+@media (min-aspect-ratio: 2/1) {
+  body {
+    background-image: url('/backgrounds/sky-ultrawide.jpg');
+  }
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+a { color: var(--accent); }
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  row-gap: 10px;
+  padding: 14px 20px 0;
+}
+
+.brand {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pocket-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 0%;
+  min-width: 200px;
+  align-items: center;
+}
+
+.pocket-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13.5px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.pocket-tab[data-active="true"] {
+  background: var(--tab-color, var(--panel-hover));
+  color: var(--text);
+  border-color: var(--tab-color, var(--border));
+}
+
+.pocket-tab .count {
+  opacity: 0.6;
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+.pocket-tab.add-pocket {
+  color: var(--text-faint);
+  border-style: dashed;
+}
+
+.view-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.view-switch button {
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.view-switch button[data-active="true"] {
+  background: var(--panel-hover);
+  color: var(--text);
+}
+
+.sort-bar {
+  margin: 14px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sort-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.sort-input-row input {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+}
+
+.sort-input-row input:focus {
+  outline: none;
+  border-color: var(--accent-dim);
+}
+
+.sort-submit {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-dim);
+  background: var(--accent);
+  color: #1a1608;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.sort-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sort-status {
+  font-size: 12.5px;
+  color: var(--text-faint);
+  padding: 2px 4px;
+  white-space: pre-wrap;
+}
+
+.main-content {
+  flex: 1;
+  overflow: hidden;
+  padding: 14px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Document view */
+
+.doc-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.doc-toolbar input[type="search"] {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+}
+
+.doc-scroll {
+  flex: 1;
+  overflow-y: auto;
+  border-radius: var(--radius);
+}
+
+.scrap-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.scrap-card .scrap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.scrap-card .scrap-title {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.scrap-item-count {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-dim);
+  background: rgba(244, 208, 111, 0.1);
+  border-radius: 999px;
+  padding: 1px 8px;
+  vertical-align: middle;
+}
+
+.scrap-card .scrap-meta {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* Untitled, item-less card: no head row at all, so the timestamp moves down
+   here instead of leaving a blank line up top with nothing but a time on it. */
+.scrap-meta-trailing {
+  display: block;
+  text-align: right;
+  margin-top: 6px;
+}
+
+.scrap-card .scrap-body {
+  font-size: 13.5px;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  line-height: 1.5;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.scrap-card .scrap-body[data-editing="true"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  resize: vertical;
+  color: var(--text);
+  padding: 0;
+}
+
+/*
+ * Wraps text that actually came out of a Claude call — extracted key info,
+ * a sort/lens note, a constellation blurb — so **bold**, lists, etc. render
+ * instead of showing as literal markdown source. Plain pasted scrap bodies
+ * skip this entirely and keep `white-space: pre-wrap` on their own div,
+ * since a stray `*` in ordinary text isn't markdown and shouldn't be read
+ * as it.
+ */
+.markdown {
+  white-space: normal;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0 0 8px;
+}
+
+.markdown p:last-child,
+.markdown ul:last-child,
+.markdown ol:last-child {
+  margin-bottom: 0;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 20px;
+}
+
+.markdown li {
+  margin: 2px 0;
+}
+
+.markdown code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.92em;
+  background: var(--panel-hover);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.markdown strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.scrap-card img.scrap-image {
+  max-height: 260px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+
+/*
+ * The rows inside an extracted note (each train/museum/whatever) —
+ * real React rows, not markdown text, so each can carry its own remove
+ * button. No max-height/scroll clipping here on purpose: the whole point of
+ * a list is that it's the one thing worth seeing in full at a glance.
+ */
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 8px;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+}
+
+.item-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.item-detail {
+  color: var(--text-dim);
+}
+
+.item-date {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.item-tags {
+  /* Hidden — a row's tags are still saved and still power cross-cutting
+     search ("good coastal routes"), just not rendered; a row of pills per
+     item, times a dozen items, was too much text to actually read. */
+  display: none;
+}
+
+.item-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(244, 208, 111, 0.08);
+  color: var(--accent-dim);
+}
+
+.item-remove {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.item-remove:hover {
+  color: var(--danger);
+}
+
+/* Right-click menu on a scrap card: edit, move to, delete. */
+.context-menu {
+  position: fixed;
+  z-index: 200;
+  min-width: 170px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  font-size: 12.5px;
+}
+
+.context-menu button {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.context-menu button:hover { background: rgba(255, 255, 255, 0.07); color: var(--text); }
+.context-menu .danger:hover { color: var(--danger); }
+.context-menu .context-menu-sub { padding-left: 18px; }
+
+.context-menu-label {
+  padding: 6px 10px 2px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.context-menu-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--border);
+}
+
+.suggested-move {
+  font-size: 11.5px;
+  color: var(--accent-dim);
+  margin-top: 6px;
+}
+
+.suggested-move button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  text-decoration: underline;
+  padding: 0;
+  font-size: inherit;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-faint);
+  padding: 60px 20px;
+  font-size: 14px;
+}
+
+/* Lens view */
+
+.lens-header {
+  margin-bottom: 12px;
+}
+
+.lens-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+}
+
+.lens-prompt {
+  color: var(--text-faint);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.lens-group {
+  margin-bottom: 18px;
+}
+
+.lens-group-heading {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.lens-group-note {
+  font-size: 12.5px;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+/* A single search_items row shown on its own, not its whole parent note. */
+.lens-item-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.lens-item-source {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* Add to pocket */
+
+.fab {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #1a1608;
+  font-size: 26px;
+  border: none;
+  box-shadow: 0 4px 20px rgba(244, 208, 111, 0.35);
+  z-index: 50;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 12, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 520px;
+  max-width: 92vw;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-weight: normal;
+}
+
+.modal .modal-title-input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modal textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 12px;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.modal .drop-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.modal .drop-zone[data-active="true"] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.modal-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.modal-row select {
+  padding: 8px;
+  flex: 1;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent-dim);
+  color: #1a1608;
+  font-weight: 600;
+}
+
+.btn:disabled { opacity: 0.5; }
+
+/* Constellation view */
+
+.constellation-view {
+  flex: 1;
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #141833 0%, #05060c 100%);
+}
+
+.constellation-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.constellation-overlay button, .constellation-overlay .badge {
+  pointer-events: all;
+}
+
+.star-tooltip {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12.5px;
+  max-width: 260px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Settings */
+
+.settings-view {
+  max-width: 640px;
+  overflow-y: auto;
+}
+
+.settings-view section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+
+.settings-view h3 {
+  margin-top: 0;
+  font-size: 14px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  padding: 4px 0;
+  color: var(--text-dim);
+}
+
+.stat-row b { color: var(--text); }
